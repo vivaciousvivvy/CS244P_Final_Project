@@ -107,11 +107,10 @@ void loop() {
   static uint32_t lastSampleMs = 0;
 
   if (iotEvery(TEMPERATURE_SAMPLE_INTERVAL_MS, lastSampleMs)) {
-    TemperatureReading reading;
+    // Read once so the value and timestamp always describe the same sample.
+    TemperatureReading reading{};
     if (readTemperatureC(reading.temperatureC)) {
       reading.timestampMs = millis();
-    }
-    if(readTemperatureC(reading.temperatureC)) {
       Serial.print("Temperature: ");
       Serial.print(reading.temperatureC);
       Serial.println(" C");
