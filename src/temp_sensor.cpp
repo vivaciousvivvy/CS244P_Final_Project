@@ -55,9 +55,35 @@ bool initializeTemperatureSensor() {
 }
 
 
+// True if something ACKs at the BMP280's I2C address.
+static bool sensorRespondsOnBus() {
+  Wire.beginTransmission(IoTPins::BMP280_ADDR);
+  return Wire.endTransmission() == 0;
+}
+
+// Called whenever the sensor is not ready. readTemperatureC() runs once per
+// sample interval, so this retries at that rate without its own timer.
+static bool tryReconnectSensor() {
+  sensorReady = bmp.begin(IoTPins::BMP280_ADDR);
+  if (sensorReady) {
+    Serial.println("BMP280 reconnected");
+  }
+  return sensorReady;
+}
+
 bool readTemperatureC(float& temperatureC) {
-  if (!sensorReady) {
-    return false;            // no sensor, so no reading
+  // The device runs unattended for days, so a sensor that was missing at boot
+  // or came loose later must be picked up again without a reboot.
+  if (!sensorReady && !tryReconnectSensor()) {
+    return false;            // still no sensor, so no reading
+  }
+
+  // The BMP280 driver happily returns garbage if the chip stops answering,
+  // so check the bus first and fall back to reconnecting next time.
+  if (!sensorRespondsOnBus()) {
+    Serial.println("BMP280 stopped responding; will retry");
+    sensorReady = false;
+    return false;
   }
 
   float value = bmp.readTemperature();
