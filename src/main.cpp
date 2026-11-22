@@ -1,20 +1,13 @@
 #include <Arduino.h>
 #include "temp_sensor.h"
-
+#include "wifi_manager.h"
+#include "mqtt_manager.h"
+#include "cabinet_types.h"
 #include "iot_common.h"
+
 constexpr float CABINET_TEMPERATURE_LIMIT_C = 40.0F;
 constexpr uint32_t TEMPERATURE_SAMPLE_INTERVAL_MS = 10000;
 constexpr uint32_t HEARTBEAT_INTERVAL_MS = 60000;
-
-struct TemperatureReading {
-  float temperatureC;
-  uint32_t timestampMs;
-};
-
-struct ConnectivityGap {
-  uint64_t startedAtEpochSeconds;
-  uint64_t endedAtEpochSeconds;
-};
 
 
 
@@ -26,13 +19,6 @@ bool removeOldestBufferedReading();
 bool bufferConnectivityGap(const ConnectivityGap& gap);
 
 // Wi-Fi and MQTT connectivity
-bool initializeWifi();
-void maintainWifiConnection();
-void recordConnectivityState(bool connected);
-bool initializeMqtt();
-void maintainMqttConnection();
-bool publishReading(const TemperatureReading& reading);
-bool publishHeartbeat();
 void publishBufferedReadings();
 
 // Local alarm and device health
@@ -92,6 +78,8 @@ void setup() {
   // Loads the saved calibration offset from flash. Calibration itself is only
   // done on demand via the "cal" serial command, never automatically at boot.
   initializeTemperatureSensor();
+  initializeWifi();
+  initializeMqtt();
 
   // TODO: Initialize the temperature sensor, persistent storage, alarm, and
   // watchdog, then start Wi-Fi and MQTT connection management.
@@ -101,7 +89,8 @@ void loop() {
   // TODO: Sample temperature on TEMPERATURE_SAMPLE_INTERVAL_MS, buffer every
   // reading, update the local alarm, and publish readings/heartbeats when
   // MQTT is available. Keep this loop non-blocking and feed the watchdog.
-
+  maintainWifiConnection();
+  maintainMqttConnection();
   pollSerialCommands();
 
   static uint32_t lastSampleMs = 0;
@@ -114,8 +103,17 @@ void loop() {
       Serial.print("Temperature: ");
       Serial.print(reading.temperatureC);
       Serial.println(" C");
+      if (publishReading(reading)) {
+        Serial.println("  -> sent to MQTT");
+      } else {
+        Serial.println("  -> NOT sent (offline)");
+      }
     } else {
       Serial.println("Temperature read failed");
     }
+  }
+  static uint32_t lastHeartbeatMs = 0;
+  if (isMqttConnected() && iotEvery(HEARTBEAT_INTERVAL_MS, lastHeartbeatMs)) {
+    publishHeartbeat();
   }
 }
