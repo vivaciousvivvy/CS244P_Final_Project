@@ -1,4 +1,7 @@
 #pragma once
+
+// Shared data structures for temperature readings and connectivity gaps.
+
 #include <Arduino.h>
 
 struct TemperatureReading {

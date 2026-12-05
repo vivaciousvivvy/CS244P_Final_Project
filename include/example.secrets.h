@@ -1,4 +1,7 @@
 #pragma once
+
+// Template for the Wi-Fi and MQTT credentials used by the firmware.
+
 #include <Arduino.h>
 
 // Wi-Fi (2.4 GHz only, no campus login networks)

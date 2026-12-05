@@ -76,6 +76,7 @@ void handleSerialCommand(const char* line) {
 }
 
 // Non-blocking: collects characters until a newline, then runs the command.
+// Used to process commands from the serial monitor.
 void pollSerialCommands() {
   static char buffer[32];
   static size_t length = 0;

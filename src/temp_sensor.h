@@ -1,5 +1,7 @@
 #pragma once
 
+// Public interface for temperature readings and sensor calibration.
+
 bool initializeTemperatureSensor();
 bool readTemperatureC(float& temperatureC);
 // Sets the offset so the current reading matches referenceTemperatureC and

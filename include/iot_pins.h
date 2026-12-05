@@ -1,4 +1,7 @@
 #pragma once
+
+// Central pin assignments for the ESP32 hardware used by CabinetGuard.
+
 #include <Arduino.h>
 
 // -----------------------------------------------------------------------------

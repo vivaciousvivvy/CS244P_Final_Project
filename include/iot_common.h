@@ -1,4 +1,7 @@
 #pragma once
+
+// Shared startup, bus initialization, device identification, and timing helpers.
+
 #include <Arduino.h>
 #include <Wire.h>
 #include <SPI.h>

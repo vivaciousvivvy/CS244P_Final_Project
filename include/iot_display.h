@@ -1,4 +1,7 @@
 #pragma once
+
+// Initializes and writes text to the CabinetGuard SPI OLED display.
+
 #include <Arduino.h>
 #include <SPI.h>
 #include <Adafruit_GFX.h>
